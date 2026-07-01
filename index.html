@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Padrinos de Graduación · Edgar</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --black: #080604;
+            --gold: #c9a24b;
+            --gold-light: #e8cf8a;
+            --gold-pale: #f4e8c9;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--black);
+            color: var(--gold-pale);
+        }
+
+        .frame {
+            position: fixed;
+            inset: 12px;
+            border: 1px solid rgba(201, 162, 75, .3);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .frame::before,
+        .frame::after {
+            content: '';
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--gold);
+        }
+
+        .frame::before {
+            top: -1px;
+            left: -1px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .frame::after {
+            bottom: -1px;
+            right: -1px;
+            border-left: none;
+            border-top: none;
+        }
+
+        #cover {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--black);
+            transition: opacity .8s ease, visibility .8s ease;
+        }
+
+        #cover.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .cover-label {
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(201, 162, 75, .55);
+        }
+
+        .envelope {
+            width: min(300px, 80vw);
+            aspect-ratio: 1.5/1;
+            position: relative;
+            filter: drop-shadow(0 8px 32px rgba(201, 162, 75, .22));
+        }
+
+        .env-body {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(160deg, #1a1408, #100d06 60%, #1a1408);
+            border: 1px solid rgba(201, 162, 75, .5);
+        }
+
+        .env-flap-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 55%;
+            transform-origin: top center;
+            transition: transform .7s cubic-bezier(.4, 0, .2, 1);
+            overflow: hidden;
+            z-index: 3;
+        }
+
+        .env-flap-top::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: calc(min(300px, 80vw)/2) solid transparent;
+            border-right: calc(min(300px, 80vw)/2) solid transparent;
+            border-top: calc(min(300px, 80vw)*.42) solid #1c1609;
+        }
+
+        .envelope.open .env-flap-top {
+            transform: rotateX(-180deg);
+            z-index: 1;
+        }
+
+        .seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            z-index: 4;
+            background: radial-gradient(circle, #c9a24b 0%, #8a6b28 100%);
+            border-radius: 50%;
+            border: 1px solid var(--gold-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: opacity 0.3s;
+        }
+
+        .envelope.open .seal {
+            opacity: 0;
+        }
+
+        .env-to {
+            position: absolute;
+            bottom: 15px;
+            width: 100%;
+            text-align: center;
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            color: var(--gold-light);
+            z-index: 2;
+        }
+
+        .btn-open {
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            padding: 16px 42px;
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold-light);
+            cursor: pointer;
+            transition: all .3s;
+        }
+
+        .btn-open:hover {
+            background: var(--gold);
+            color: #080604;
+        }
+
+        #slider {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            display: flex;
+            width: 500vw;
+            transition: transform .65s cubic-bezier(.77, 0, .18, 1);
+        }
+
+        .screen {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 28px;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .eyebrow {
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .script-big {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(42px, 12vw, 78px);
+            font-weight: 700;
+            color: var(--gold-light);
+            line-height: 1.05;
+        }
+
+        .body-txt {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(16px, 4vw, 19px);
+            line-height: 1.75;
+            max-width: 380px;
+            color: var(--gold-pale);
+        }
+
+        .btn-nav {
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 15px 38px;
+            cursor: pointer;
+            border: 1px solid var(--gold);
+            background: transparent;
+            color: var(--gold-light);
+            transition: all .3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, var(--gold-light), var(--gold));
+            color: #080604;
+            border: none;
+        }
+
+        .btn-red {
+            border-color: #c0392b;
+            color: #e74c3c;
+        }
+
+        .detail-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-label {
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .detail-value {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(24px, 6.5vw, 30px);
+            color: var(--gold-light);
+        }
+
+        #celebracion {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: var(--black);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            gap: 20px;
+        }
+
+        #celebracion.show {
+            display: flex;
+        }
+
+        .confetti-hat {
+            font-size: clamp(42px, 11vw, 58px);
+            animation: bounce 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0)
+            }
+
+            to {
+                transform: translateY(-12px)
+            }
+        }
+
+        #whyNoScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: var(--black);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            gap: 20px;
+            text-align: center;
+        }
+
+        #whyNoScreen.show {
+            display: flex;
+        }
+
+        textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(201, 162, 75, .4);
+            color: var(--gold-pale);
+            font-size: 17px;
+            padding: 15px;
+            width: 100%;
+            max-width: 420px;
+            height: 160px;
+            border-radius: 8px;
+            resize: none;
+            outline: none;
+        }
+
+        #finalYesScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: var(--black);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            gap: 15px;
+        }
+
+        #finalYesScreen.show {
+            display: flex;
+        }
+
+        .meme-final {
+            max-width: 280px;
+            border: 2px solid var(--gold);
+            border-radius: 8px;
+        }
+
+        .custom-alert-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .custom-alert-overlay.show {
+            display: flex;
+        }
+
+        .custom-alert-box {
+            background: #0f0d0a;
+            border: 1px solid var(--gold);
+            padding: 30px 24px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(201, 162, 75, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="frame"></div>
+
+    <div id="cover">
+        <div class="envelope-wrap">
+            <div class="cover-label">Tienes una carta especial</div>
+            <div class="envelope" id="envelope">
+                <div class="env-body"></div>
+                <div class="env-flap-top"></div>
+                <div class="seal">🎓</div>
+                <div class="env-to">Para: Chemis &amp; Pao</div>
+            </div>
+            <button class="btn-open" id="btnOpen" onclick="openEnvelope()">Ábreme</button>
+        </div>
+    </div>
+
+    <div id="slider">
+        <div class="screen">
+            <div class="eyebrow">Queridos primos</div>
+            <div class="script-big">Chemis &amp; Pao</div>
+            <p class="body-txt">Hay algo muy especial que quiero compartir con ustedes dos.</p>
+            <button class="btn-nav btn-primary" onclick="goTo(1)">Ver mensaje →</button>
+        </div>
+
+        <div class="screen">
+            <div class="eyebrow">Mi graduación</div>
+            <div class="script-big">Edgar</div>
+            <p class="body-txt">Estoy a punto de cerrar un capítulo muy importante y quiero que sean parte de ello.</p>
+            <button class="btn-nav btn-primary" onclick="goTo(2)">Seguir →</button>
+        </div>
+
+        <div class="screen">
+            <div class="eyebrow">Lo que significaría</div>
+            <div class="script-big" style="font-size:clamp(36px,10vw,68px);">Ser mis Padrinos</div>
+            <p class="body-txt">Es el lugar más especial en mi graduación. Su apoyo significaría muchísimo para mí.</p>
+            <button class="btn-nav btn-primary" onclick="goTo(3)">Seguir →</button>
+        </div>
+
+        <div class="screen">
+            <div class="eyebrow">La gran pregunta</div>
+            <div class="script-big">Chemis &amp; Pao</div>
+            <p class="body-txt">¿Les gustaría ser mis <strong>padrinos de graduación</strong>?</p>
+            <div style="margin-top:40px;display:flex;gap:20px;flex-wrap:wrap;justify-content:center;">
+                <button class="btn-nav btn-primary" onclick="aceptarPadrinos()">✓ Sí, aceptamos</button>
+                <button class="btn-nav btn-red" onclick="mostrarPreguntaSeguro()">× No</button>
+            </div>
+        </div>
+
+        <div id="detailsScreen" class="screen">
+            <div class="eyebrow">Los detalles</div>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Fecha</div>
+                    <div class="detail-value">14 de Julio</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Lugar</div>
+                    <div class="detail-value">Jojutla, Morelos</div>
+                    <div style="color:rgba(247,241,227,.6);font-size:14px;margin-top:5px;">Más información muy pronto
+                    </div>
+                </div>
+            </div>
+            <button class="btn-nav btn-primary" onclick="irAFinalAceptacion()" style="margin-top:40px;">Ver mensaje
+                final →</button>
+        </div>
+    </div>
+
+    <div id="celebracion">
+        <div class="confetti-hat">🎉 🎓 🎉</div>
+        <h2 class="script-big" style="font-size:clamp(30px,8vw,52px);">¡SABÍA QUE DIRÍAN QUE SÍ!</h2>
+    </div>
+
+    <div id="whyNoScreen">
+        <div class="eyebrow">¿Por qué no?</div>
+        <p class="body-txt">Cuéntame por favor...</p>
+        <textarea id="razon" placeholder="Escribe aquí tu respuesta..."></textarea>
+        <p id="alerta" style="color:#e74c3c;min-height:30px;"></p>
+        <div style="display:flex;gap:15px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn-nav btn-primary" onclick="volverASi()">Sí quiero ser padrino</button>
+            <button class="btn-nav btn-red" onclick="finalNo()">No, definitivamente no</button>
+        </div>
+    </div>
+
+    <div id="finalYesScreen">
+        <div class="eyebrow">Para mis primos queridos</div>
+        <div class="script-big" style="font-size:clamp(36px,10vw,68px);">Pao &amp; Chemis</div>
+        <p class="body-txt">Este momento no sería lo mismo sin ustedes.<br>¡Los quiero muchísimo! 🎓🤍</p>
+
+        <img src="meme3.webp" alt="Meme" class="meme-final">
+
+        <button class="btn-nav btn-primary" onclick="reiniciarTodo()" style="margin-top:20px;">Ver la carta de
+            nuevo</button>
+    </div>
+
+    <div id="alertSeguro" class="custom-alert-overlay">
+        <div class="custom-alert-box">
+            <div class="eyebrow">¿Seguros? 😔</div>
+            <p class="body-txt" style="font-size: 16px;">¿De verdad no les gustaría acompañarme en este gran paso?</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn-nav btn-primary" style="padding:10px 20px; font-size:11px;"
+                    onclick="cerrarAlertSeguro(true)">Lo pensaré (Ver razones)</button>
+                <button class="btn-nav btn-red" style="padding:10px 20px; font-size:11px;"
+                    onclick="cerrarAlertSeguro(false)">Cambiar a ¡SÍ! 🎓</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertDespedida" class="custom-alert-overlay">
+        <div class="custom-alert-box">
+            <div class="eyebrow">¡Entendido!</div>
+            <p class="body-txt" style="font-size: 16px;">Bueno, de todos modos nos vemos en la graduación 😉</p>
+            <button class="btn-nav btn-primary" style="padding:10px 25px; font-size:11px; margin: 0 auto;"
+                onclick="cerrarAlertDespedida()">Aceptar</button>
+        </div>
+    </div>
+
+    <script>
+        let current = 0;
+
+        function openEnvelope() {
+            document.getElementById('envelope').classList.add('open');
+            document.getElementById('btnOpen').style.opacity = '0';
+            setTimeout(() => document.getElementById('cover').classList.add('hide'), 1200);
+        }
+
+        function goTo(n) {
+            current = n;
+            document.getElementById('slider').style.transform = `translateX(-${current * 100}vw)`;
+        }
+
+        function aceptarPadrinos() {
+            document.getElementById('celebracion').classList.add('show');
+
+            setTimeout(() => {
+                document.getElementById('celebracion').classList.remove('show');
+                goTo(4);
+            }, 3000);
+        }
+
+        function irAFinalAceptacion() {
+            document.getElementById('finalYesScreen').classList.add('show');
+        }
+
+        function mostrarPreguntaSeguro() {
+            document.getElementById('alertSeguro').classList.add('show');
+        }
+
+        function cerrarAlertSeguro(continuarAlNo) {
+            document.getElementById('alertSeguro').classList.remove('show');
+            if (continuarAlNo) {
+                document.getElementById('whyNoScreen').classList.add('show');
+            } else {
+                aceptarPadrinos();
+            }
+        }
+
+        function volverASi() {
+            document.getElementById('whyNoScreen').classList.remove('show');
+            aceptarPadrinos();
+        }
+
+        function finalNo() {
+            document.getElementById('whyNoScreen').classList.remove('show');
+            document.getElementById('alertDespedida').classList.add('show');
+        }
+
+        function cerrarAlertDespedida() {
+            document.getElementById('alertDespedida').classList.remove('show');
+            reiniciarTodo();
+        }
+
+        function reiniciarTodo() {
+            document.getElementById('finalYesScreen').classList.remove('show');
+            document.getElementById('whyNoScreen').classList.remove('show');
+            document.getElementById('envelope').classList.remove('open');
+            document.getElementById('btnOpen').style.opacity = '1';
+            document.getElementById('cover').classList.remove('hide');
+            document.getElementById('razon').value = '';
+            document.getElementById('alerta').textContent = '';
+            goTo(0);
+        }
+
+        document.getElementById('razon').addEventListener('input', function () {
+            if (this.value.length > 8) {
+                document.getElementById('alerta').textContent = "En serio no? 😔";
+            } else {
+                document.getElementById('alerta').textContent = "";
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", () => goTo(0));
+    </script>
+</body>
+
+</html>
